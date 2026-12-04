@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Network VLAN Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+  /* Layout: a single technical report column, hairline sections, diagrams full width. */
+  :root {
+    --bg: #f6f7f5;
+    --surface: #ffffff;
+    --surface-2: #eef1ef;
+    --fg: #1b2226;
+    --fg-strong: #0e1316;
+    --muted: #5c6a6e;
+    --border: #d9dfdd;
+    --border-strong: #b9c4c1;
+    --accent: #0f6b5c;
+    --trusted: #2f5f9e;
+    --iot: #a86200;
+    --cam: #a83b58;
+    --guest: #2f7d4f;
+    --warn: #9a5b00;
+    --flat: rgba(47, 95, 158, .05);
+    --font-display: "Space Grotesk", system-ui, sans-serif;
+    --font-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1416;
+      --surface: #161d20;
+      --surface-2: #1d2629;
+      --fg: #e4e9e8;
+      --fg-strong: #f2f6f5;
+      --muted: #9aa9ab;
+      --border: #2b373a;
+      --border-strong: #3d4b4e;
+      --accent: #63c7b2;
+      --trusted: #86aede;
+      --iot: #e8a24d;
+      --cam: #e2879c;
+      --guest: #78c79a;
+      --warn: #e8b06a;
+      --flat: rgba(134, 174, 222, .07);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1416;
+    --surface: #161d20;
+    --surface-2: #1d2629;
+    --fg: #e4e9e8;
+    --fg-strong: #f2f6f5;
+    --muted: #9aa9ab;
+    --border: #2b373a;
+    --border-strong: #3d4b4e;
+    --accent: #63c7b2;
+    --trusted: #86aede;
+    --iot: #e8a24d;
+    --cam: #e2879c;
+    --guest: #78c79a;
+    --warn: #e8b06a;
+    --flat: rgba(134, 174, 222, .07);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    padding-block: 0 72px;
+    padding-left: max(20px, env(safe-area-inset-left, 0px));
+    padding-right: max(20px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+
+  header.page { padding-block: 56px 30px; border-bottom: 1px solid var(--border); }
+  .eyebrow {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  h1 {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: clamp(30px, 5vw, 46px); line-height: 1.08;
+    letter-spacing: -.015em; margin: 10px 0 14px; text-wrap: balance;
+  }
+  .lede { max-width: 70ch; font-size: 18px; line-height: 1.55; margin: 0; color: var(--fg); }
+  .byline {
+    margin-top: 18px; font-family: var(--font-mono); font-size: 12px; color: var(--muted);
+  }
+
+  .stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 1px; background: var(--border);
+    border: 1px solid var(--border); border-radius: 10px;
+    overflow: hidden; margin-top: 28px;
+  }
+  .stat { background: var(--surface); padding: 14px 16px; }
+  .stat b {
+    display: block; font-family: var(--font-display); font-size: 22px;
+    line-height: 1.25; font-weight: 600; color: var(--fg-strong);
+  }
+  .stat span { font-size: 12.5px; color: var(--muted); line-height: 1.35; display: block; }
+
+  section { padding-block: 46px; border-bottom: 1px solid var(--border); }
+  h2 {
+    font-family: var(--font-display); font-weight: 600; font-size: 27px;
+    line-height: 1.2; letter-spacing: -.012em; margin: 0 0 10px;
+  }
+  h3 {
+    font-family: var(--font-display); font-weight: 600; font-size: 18px;
+    line-height: 1.3; margin: 28px 0 8px;
+  }
+  .section-lede { max-width: 74ch; color: var(--muted); margin: 0 0 22px; }
+  p { margin: 0 0 12px; max-width: 78ch; }
+
+  figure { margin: 26px 0 0; }
+  .diagram-frame {
+    border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+    padding: 16px; overflow-x: auto;
+  }
+  .diagram-frame svg { display: block; width: 100%; min-width: 900px; height: auto; }
+  figcaption { margin-top: 10px; font-size: 13.5px; line-height: 1.5; color: var(--muted); max-width: 82ch; }
+
+  .table-scroll {
+    overflow-x: auto; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--surface); margin-top: 18px;
+  }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14px; }
+  th {
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--muted); text-align: left;
+    padding: 12px 14px; border-bottom: 1px solid var(--border);
+    font-weight: 500; white-space: nowrap;
+  }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.mono, .mono { font-family: var(--font-mono); font-size: 12.5px; }
+  td.num { font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; }
+
+  .callout {
+    border-left: 3px solid var(--accent); background: var(--surface-2);
+    padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 22px 0;
+  }
+  .callout.warn { border-left-color: var(--warn); }
+  .callout p { margin: 0 0 8px; max-width: 76ch; }
+  .callout p:last-child { margin: 0; }
+  .callout strong { color: var(--fg-strong); }
+
+  ul.plain { margin: 10px 0 0; padding-left: 20px; max-width: 80ch; }
+  ul.plain li { margin-bottom: 8px; }
+
+  .steps { counter-reset: step; list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 14px; }
+  .steps li { position: relative; padding-left: 46px; max-width: 84ch; }
+  .steps li::before {
+    counter-increment: step; content: counter(step, decimal-leading-zero);
+    position: absolute; left: 0; top: 1px;
+    font-family: var(--font-mono); font-size: 11.5px; color: var(--accent);
+    border: 1px solid var(--border-strong); border-radius: 6px; padding: 2px 6px;
+  }
+  .steps b { color: var(--fg-strong); }
+
+  .unknowns { display: grid; gap: 16px; margin-top: 20px; }
+  .q { border-left: 2px solid var(--border-strong); padding-left: 16px; }
+  .q b { display: block; font-size: 15px; color: var(--fg-strong); }
+  .q span { color: var(--muted); font-size: 14.5px; }
+
+  .dot {
+    display: inline-block; width: 8px; height: 8px; border-radius: 2px;
+    margin-right: 7px; vertical-align: 1px; background: var(--muted);
+  }
+
+  .sources { font-size: 13px; color: var(--muted); }
+  .sources a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  .sources li { margin-bottom: 6px; }
+
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Inline SVG diagram styling */
+  .diagram text { font-family: var(--font-mono); }
+  .diagram .title { font-family: var(--font-display); font-size: 14px; font-weight: 600; fill: var(--fg-strong); }
+  .diagram .sub { font-size: 10.5px; fill: var(--muted); }
+  .diagram .row { font-size: 11px; fill: var(--fg); }
+  .diagram .note { font-size: 10.5px; fill: var(--muted); }
+  .diagram .cap { font-size: 9.5px; letter-spacing: .1em; fill: var(--muted); }
+  .diagram .warn { fill: var(--warn); }
+  .diagram .c-t { fill: var(--trusted); }
+  .diagram .c-i { fill: var(--iot); }
+  .diagram .c-c { fill: var(--cam); }
+  .diagram .c-g { fill: var(--guest); }
+  .diagram .b { fill: var(--surface); stroke: var(--border); stroke-width: 1.2; }
+  .diagram .b-core { fill: var(--surface-2); stroke: var(--border-strong); }
+  .diagram .b-accent { stroke: var(--accent); stroke-width: 1.6; }
+  .diagram .b-warn { stroke: var(--warn); stroke-dasharray: 5 4; }
+  .diagram .rule { stroke: var(--border); stroke-width: 1; }
+  .diagram .l { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+  .diagram .l-trunk { fill: none; stroke: var(--accent); stroke-width: 2.6; }
+  .diagram .l-dash { stroke-dasharray: 5 4; }
+  .diagram .l-t { fill: none; stroke: var(--trusted); stroke-width: 1.6; }
+
+  @media (max-width: 700px) {
+    header.page { padding-block: 40px 24px; }
+    section { padding-block: 36px; }
+    .diagram-frame { padding: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="page">
+  <div class="eyebrow">Home network · December 2026</div>
+  <h1>Network VLAN Plan</h1>
+  <p class="lede">Your current network is a clean star with one weak seam: the eight Wi-Fi VLANs stop at the router, while every wired device — cameras, NAS, switches, smart-home bridges — shares one flat subnet. The RT-BE88U can close that seam. The camera question — which drove much of this document — was settled on 3 December without waiting for it: the four cameras now sit on VLAN 69, an existing guest network, so no new network is needed at all. What remains open is whether the BE88U will accept the existing eight.</p>
+  <div class="byline">Built from <span class="mono">network_1.txt</span> and the router’s own settings · dashed lines and “?” mark what is still unconfirmed</div>
+  <div class="byline">Operational summary for whoever touches this next: the operational summary kept alongside it locally</div>
+  <div class="byline">Alternative to the BE88U path: <a href="https://comiclandapp.github.io/opnsense-network-design/">OPNsense design sketch</a> — mDNS reflection and per-VLAN rules</div>
+  <div class="stats">
+    <div class="stat"><b>70</b><span>Wi-Fi clients on the RT-AX88U Pro</span></div>
+    <div class="stat"><b>8</b><span>Wi-Fi VLANs today; the BE88U spec claims five</span></div>
+    <div class="stat"><b>4</b><span>PoE cameras sitting on the flat LAN</span></div>
+    <div class="stat"><b>2.1 Gbps</b><span>Xfinity plan; the XB8’s only 2.5G port is port 4</span></div>
+  </div>
+</header>
+
+<section>
+  <h2>Current network</h2>
+  <p class="section-lede">Xfinity XB8 in front, RT-AX88U Pro doing the routing, a GS724Tv4 core, three access switches, two Synology servers and two older ASUS routers. The Wi-Fi side already runs eight Guest Network Pro VLANs — your file missed 22315_5G_GUEST on VLAN 74 — while the wired side is one broadcast domain.</p>
+
+  <figure>
+    <div class="diagram-frame">
+      <svg class="diagram" viewBox="0 0 1080 900" role="img" aria-label="Current network. The Xfinity XB8 feeds the RT-AX88U Pro main router. Eight Wi-Fi VLANs exist inside the router only. The router links by a two-gigabit LAG to a GS724Tv4 core switch, which connects a Squeezebox, two Synology NAS, two older ASUS access points, and the S350/GS308T switch on g1. The GS308EPP with four cameras and a Zigbee coordinator connects directly to the router’s LAN3. The router’s 2.5G LAN port feeds an unmanaged MS305 with Tony’s laptop and the BR3 drop. All wired devices share one flat VLAN 1 LAN at 192.168.22.0/24.">
+        <defs>
+          <marker id="c-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/>
+          </marker>
+        </defs>
+
+        <rect x="16" y="320" width="1048" height="560" rx="14" fill="var(--flat)" stroke="var(--border-strong)" stroke-dasharray="6 5"/>
+        <text x="1032" y="342" text-anchor="end" class="cap">WIRED SIDE · ONE FLAT BROADCAST DOMAIN</text>
+
+        <rect class="b" x="60" y="24" width="280" height="84" rx="8"/>
+        <text x="78" y="50" class="title">Xfinity XB8</text>
+        <text x="78" y="70" class="row">2.1 Gbps plan · 2.5G port 4</text>
+        <text x="78" y="90" class="note">bridged · no NAT · port 4</text>
+
+        <line class="l" x1="200" y1="108" x2="200" y2="150" marker-end="url(#c-ar)"/>
+        <text x="212" y="134" class="note">2.5G WAN</text>
+
+        <rect class="b b-accent" x="60" y="156" width="340" height="122" rx="8"/>
+        <text x="78" y="182" class="title">RT-AX88U Pro</text>
+        <text x="78" y="200" class="sub">main router · GUI 192.168.22.33</text>
+        <text x="78" y="222" class="row">70 Wi-Fi clients</text>
+        <text x="78" y="240" class="row">LAN 192.168.22.0/24</text>
+        <text x="78" y="258" class="row">WAN a public address · fw 3006.102.6</text>
+
+        <line class="l" x1="100" y1="278" x2="100" y2="336" marker-end="url(#c-ar)"/>
+        <text x="110" y="308" class="note">2.5G LAN</text>
+        <rect class="b" x="16" y="336" width="158" height="124" rx="8"/>
+        <text x="32" y="360" class="title">MS305 — 2.5G</text>
+        <text x="32" y="378" class="sub">unmanaged · VLAN 1</text>
+        <line class="rule" x1="32" y1="388" x2="158" y2="388"/>
+        <text x="32" y="410" class="row">1 → Tony laptop</text>
+        <text x="32" y="428" class="row">2 → BR3</text>
+        <text x="32" y="446" class="row">5 → router 2.5G</text>
+
+        <line class="l l-dash" x1="400" y1="210" x2="552" y2="210" marker-end="url(#c-ar)"/>
+        <text x="476" y="200" text-anchor="middle" class="note">SSID → VLAN</text>
+        <rect class="b" x="560" y="24" width="480" height="300" rx="8"/>
+        <text x="580" y="50" class="title">Wi-Fi VLANs (Guest Network Pro)</text>
+        <text x="580" y="68" class="sub">8 networks · routed inside the router only</text>
+        <line class="rule" x1="580" y1="80" x2="1020" y2="80"/>
+        <text x="580" y="98" class="note">NETWORK</text>
+        <text x="880" y="98" text-anchor="end" class="note">VLAN</text>
+        <text x="900" y="98" class="note">BAND</text>
+        <text x="1020" y="98" text-anchor="end" class="note">DEVICES</text>
+
+        <text x="580" y="118" class="row">22315_IOT</text>
+        <text x="880" y="118" text-anchor="end" class="row">69</text>
+        <text x="900" y="118" class="row">2.4</text>
+        <text x="1020" y="118" text-anchor="end" class="row">1</text>
+
+        <text x="580" y="140" class="row">22315_IOT_2</text>
+        <text x="880" y="140" text-anchor="end" class="row">70</text>
+        <text x="900" y="140" class="row">2.4</text>
+        <text x="1020" y="140" text-anchor="end" class="row">4</text>
+
+        <text x="580" y="162" class="row">22315_GUEST</text>
+        <text x="880" y="162" text-anchor="end" class="row">71</text>
+        <text x="900" y="162" class="row">2.4</text>
+        <text x="1020" y="162" text-anchor="end" class="row">1</text>
+
+        <text x="580" y="184" class="row">22315_5G_IOT</text>
+        <text x="880" y="184" text-anchor="end" class="row">72</text>
+        <text x="900" y="184" class="row">5</text>
+        <text x="1020" y="184" text-anchor="end" class="row">1</text>
+
+        <text x="580" y="206" class="row">amazon</text>
+        <text x="880" y="206" text-anchor="end" class="row">73</text>
+        <text x="900" y="206" class="row">5</text>
+        <text x="1020" y="206" text-anchor="end" class="row">5</text>
+
+        <text x="580" y="228" class="row">22315_5G_GUEST</text>
+        <text x="880" y="228" text-anchor="end" class="row">74</text>
+        <text x="900" y="228" class="row">5</text>
+        <text x="1020" y="228" text-anchor="end" class="row">0</text>
+
+        <text x="580" y="250" class="row">wemo</text>
+        <text x="880" y="250" text-anchor="end" class="row">52</text>
+        <text x="900" y="250" class="row">2.4</text>
+        <text x="1020" y="250" text-anchor="end" class="row">12</text>
+
+        <text x="580" y="272" class="row">nest</text>
+        <text x="880" y="272" text-anchor="end" class="row">53</text>
+        <text x="900" y="272" class="row">2.4+5</text>
+        <text x="1020" y="272" text-anchor="end" class="row">8</text>
+
+        <text x="580" y="306" class="note">These VLANs stop at the router; nothing below is tagged.</text>
+
+        <line class="l" x1="220" y1="278" x2="220" y2="434" marker-end="url(#c-ar)"/>
+        <line class="l" x1="270" y1="278" x2="270" y2="434" marker-end="url(#c-ar)"/>
+        <text x="286" y="330" class="note">LAG g23+g24 · 2×1 GbE · untagged</text>
+
+        <rect class="b b-core" x="180" y="440" width="500" height="190" rx="8"/>
+        <text x="200" y="466" class="title">GS724Tv4 — core switch</text>
+        <text x="200" y="484" class="sub">192.168.22.28 · 24-port smart switch · 2 LAGs</text>
+        <line class="rule" x1="200" y1="494" x2="660" y2="494"/>
+        <text x="200" y="516" class="row">g1 → S350 / GS308T</text>
+        <text x="200" y="536" class="row">g3 → Squeezebox</text>
+        <text x="200" y="556" class="row">g19 → GS108 (TV)</text>
+        <text x="200" y="576" class="row">g23/24 → router LAG</text>
+        <text x="430" y="516" class="row">g15/16 → Thagdal (LAG)</text>
+        <text x="430" y="536" class="row">g17/18 → Nontusvel (LAG)</text>
+        <text x="430" y="556" class="row">g21 → RT-AX88U AP</text>
+        <text x="430" y="576" class="row">g22 → RT-N66U AP</text>
+        <text x="200" y="610" class="note">No 802.1Q configured — every port is VLAN 1.</text>
+
+        <rect class="b" x="40" y="660" width="270" height="190" rx="8"/>
+        <text x="60" y="686" class="title">GS308EPP — PoE switch</text>
+        <text x="60" y="704" class="sub">192.168.22.29 · 8-port PoE+</text>
+        <line class="rule" x1="60" y1="714" x2="290" y2="714"/>
+        <text x="60" y="736" class="row">1–4 → Hikvision cams</text>
+        <text x="60" y="756" class="row">5 → SLZB-06 (Zigbee)</text>
+        <text x="60" y="776" class="row">8 → AX88U Pro LAN3</text>
+        <text x="60" y="804" class="note">cameras share the flat LAN</text>
+
+        <line class="l" x1="420" y1="630" x2="420" y2="648" marker-end="url(#c-ar)"/>
+        <line class="l" x1="620" y1="630" x2="620" y2="648" marker-end="url(#c-ar)"/>
+        <text x="428" y="644" class="note">g15/16</text>
+        <text x="628" y="644" class="note">g17/18</text>
+
+        <rect class="b" x="340" y="650" width="160" height="100" rx="8"/>
+        <text x="356" y="674" class="title">Thagdal</text>
+        <text x="356" y="692" class="sub">.47 · Synology</text>
+        <text x="356" y="714" class="row">rsync → Nontusvel</text>
+
+        <rect class="b" x="540" y="650" width="160" height="100" rx="8"/>
+        <text x="556" y="674" class="title">Nontusvel</text>
+        <text x="556" y="692" class="sub">.48 · Synology</text>
+        <text x="556" y="714" class="row">Docker · Cloudflare</text>
+        <text x="556" y="732" class="row">HA · Zigbee · DNS</text>
+
+        <line class="l" x1="680" y1="470" x2="796" y2="470" marker-end="url(#c-ar)"/>
+        <text x="738" y="462" text-anchor="middle" class="note">g21/g22</text>
+        <rect class="b" x="800" y="360" width="250" height="190" rx="8"/>
+        <text x="820" y="386" class="title">Access points</text>
+        <text x="820" y="404" class="sub">both on the flat LAN</text>
+        <text x="820" y="430" class="row">RT-N66U · .34 · g22</text>
+        <text x="820" y="448" class="note warn">EOL · firmware 382</text>
+        <text x="820" y="480" class="row">RT-AX88U · .35 · g21</text>
+        <text x="820" y="498" class="row">firmware 388</text>
+
+        <polyline class="l" points="680,580 760,580 760,700 796,700" marker-end="url(#c-ar)"/>
+        <text x="690" y="572" class="note">g1</text>
+        <rect class="b" x="800" y="600" width="250" height="190" rx="8"/>
+        <text x="820" y="626" class="title">S350 / GS308T — switch</text>
+        <text x="820" y="644" class="sub">192.168.22.31 · 8-port</text>
+        <text x="820" y="672" class="row">g1 → SmartThings (down)</text>
+        <text x="820" y="692" class="row">g2 → Hue</text>
+        <text x="820" y="712" class="row">g3 → Wemo bridge</text>
+        <text x="820" y="732" class="row">g4 → IKEA</text>
+        <text x="820" y="752" class="row">g8 → GS724 g1</text>
+        <text x="820" y="784" class="note">path to router · g5–g7 free</text>
+      </svg>
+    </div>
+    <figcaption>Everything wired hangs off one flat VLAN 1 LAN. The eight Wi-Fi VLANs are internal to the router, so the cameras, both NAS, the smart-home bridges and the access points all share one broadcast domain.</figcaption>
+  </figure>
+
+  <h3>What stands out</h3>
+  <ul class="plain">
+    <li>The trunk from the router to the GS724Tv4 is a two-gigabit LAG with no tags. Wi-Fi VLANs never reach the switches, so IoT isolation is real for Wi-Fi clients only.</li>
+    <li>The AX88U Pro is already VLAN-capable on its 3006 firmware, including LAN→VLAN trunk ports. You can start the wired VLAN work before the BE88U arrives.</li>
+    <li>The APs are confirmed on g21/g22, the S350 on g1, the GS308EPP on the router’s LAN3, g19 is an unmanaged GS108 at the TV, and the MS305 hangs off the 2.5G LAN. The port map is complete. The WAN question is settled and since resolved: the XB8 is now bridged, so the ASUS holds the public address directly — a public address with gateway the ISP gateway, obtained by DHCP, with the first hop past the router landing on Comcast's network rather than on 10.0.0.1.</li>
+    <li>The MS305 is unmanaged, so Tony’s laptop and the BR3 drop stay on VLAN 1. Isolating either would need a managed 2.5G switch.</li>
+  </ul>
+
+  <h3>What the client list adds</h3>
+  <ul class="plain">
+    <li>All four cameras are Hikvision at 192.168.22.50–.53, wired PoE on the GS308EPP and not on Wi-Fi at all. They need internet for Hik-Connect, so they were moved onto VLAN 69 — an internet-only network with intranet access off — and now hold static addresses at 192.168.69.50–.53.</li>
+    <li>The automation stack is Docker macvlans on Nontusvel: Home Assistant .10, zigbee2mqtt .20, MQTT .15, Node-RED .11 and Pi-hole .5. Keep the Zigbee coordinator (.40) and that stack together on VLAN 1.</li>
+    <li>The .31 switch is a GS308T — the model inside Netgear’s S350 series — so “S350” and “GS308T” are one box. Its g8 is the uplink; it lands on GS724 g1, and the “RT-AX88U Pro” label on g8 names the upstream router.</li>
+  </ul>
+
+  <div class="callout warn">
+    <p><strong>Double NAT, since removed.</strong> When this was written the XB8’s own page put the gateway at 10.0.0.1, showed Bridge Mode: Disable, held the public WAN, and listed exactly one connected device — the ASUS — on its LAN, so the AX88U Pro was routing behind it rather than holding the public address. Bridge mode was enabled on 3 December: the router now shows WAN a public address with gateway the ISP gateway over DHCP, and a traceroute goes straight from the router to Comcast’s network with no 10.0.0.1 hop. The extra NAT layer is gone and the 2.5G port now carries the plan in full.</p>
+  </div>
+
+  <div class="callout">
+    <p><strong>Start here, before buying anything.</strong> The guest-network settings are now read straight from the router: all eight are /24, each with its own DHCP server, all eight are intranet-off, and only Amazon sets a DNS — the Pi-hole, which the firewall then blocks. The reservation lists are exported with them, 51 on the main LAN and 39 across the guest networks, and the full capture sits in a local capture file kept as the rollback record as the rollback record. What remains open is the switch VLAN and LAG settings — the XB8's bridge flag was cleared on 3 December, and the camera network was built the same evening on VLAN 69 rather than as a new network. The BE88U swap is now purely a re-creation exercise.</p>
+  </div>
+</section>
+
+<section>
+  <h2>What can actually do VLANs</h2>
+  <p class="section-lede">The good news is that both ASUS routers that matter are on ASUS’s VLAN-capable list, and all three switches are managed. The published network count for the BE88U is the only thing that looked like a constraint — and your own router suggests it is not.</p>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Device</th><th>Role after the change</th><th>VLAN support</th><th>What that means</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">RT-BE88U</td>
+          <td>Main router / gateway</td>
+          <td>Yes — Guest Network Pro plus LAN→VLAN (All / Access / Trunk)</td>
+          <td>Spec lists 5 GNP networks; your AX88U Pro runs 8 on 3006, so treat that as a per-band or soft figure. Tagged trunk to the core switch. 10G RJ45, 10G SFP+, 3×2.5G and 4×1G LAN.</td>
+        </tr>
+        <tr>
+          <td class="mono">RT-AX88U Pro</td>
+          <td>AiMesh node, wired backhaul</td>
+          <td>Yes — GNP / VLAN model</td>
+          <td>Guest SSIDs sync over the wired backhaul as 802.1Q tags. Reports say its own LAN ports stay untagged while it is a node; keep wired VLAN endpoints on the core switches.</td>
+        </tr>
+        <tr>
+          <td class="mono">RT-AX88U</td>
+          <td>AP for the main SSID</td>
+          <td>No</td>
+          <td>388 firmware, no Guest Network Pro. Main SSID only, untagged.</td>
+        </tr>
+        <tr>
+          <td class="mono">RT-N66U</td>
+          <td>Retire</td>
+          <td>No</td>
+          <td>End of life, last firmware 2020-era. It should not stay on a segmented network.</td>
+        </tr>
+        <tr>
+          <td class="mono">GS724Tv4</td>
+          <td>Core switch</td>
+          <td>Yes — 802.1Q, LAGs</td>
+          <td>24×1G, smart managed. Can trunk every VLAN and keep management untagged on VLAN 1.</td>
+        </tr>
+        <tr>
+          <td class="mono">GS308EPP</td>
+          <td>Camera / Zigbee access</td>
+          <td>Yes — Plus switch</td>
+          <td>8×1G PoE+. Access ports for the four cameras; trunk uplink.</td>
+        </tr>
+        <tr>
+          <td class="mono">MS305</td>
+          <td>2.5G access for laptop and BR3</td>
+          <td>No — unmanaged</td>
+          <td>5-port 2.5G. Port 5 uplinks to the router’s 2.5G LAN. Every device behind it stays on VLAN 1; segmentation would need a managed 2.5G switch.</td>
+        </tr>
+        <tr>
+          <td class="mono">S350 / GS308T</td>
+          <td>Smart-home access</td>
+          <td>Yes — 802.1Q</td>
+          <td>Netgear S350 series, GS308T model. 8×1G smart managed. Moves individual bridges onto the VLAN they belong to.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout warn">
+    <p><strong>The five-network figure is softer than it looks.</strong> ASUS’s spec for the BE88U says five Guest Network Pro SSIDs. Your AX88U Pro’s own page shows eight — 69, 70, 71, 72, 73, 74, 52 and 53, five on 2.4 GHz and four on 5 GHz. That matches a per-band limit, not a total of five. The camera network is no longer part of this sum: the cameras ride on VLAN 69, so the question is whether the BE88U accepts the existing eight, not nine. If it does enforce five, the merges stand — IoT 69 absorbing 70/72, Guest 71 absorbing 74, Wemo 52 unchanged, Cloud 53 absorbing Amazon 73 — and the cameras come along with 69. With reservations, those merges cost only new reservations.</p>
+    <p>A Guest Network Pro network is what gives a VLAN a DHCP server, a gateway and internet access. A plain LAN→VLAN profile only tags a VLAN — no DHCP. That is why the cameras did not get a network of their own: a wired-only profile was tried first and never built, so the choice was an existing guest network (VLAN 69) or a new one carrying an SSID no camera would ever join. VLAN 69 won.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Proposed network</h2>
+  <p class="section-lede">The BE88U takes over routing and owns the trunk. The AX88U Pro becomes a wired AiMesh node so its Guest Network Pro SSIDs extend into the mesh. The N66U leaves. The cameras stay on the internet-only VLAN 69 they were given on 3 December, and the NAS stays on VLAN 1 because the cameras do not record to it. The panel shows the eight-network layout and the five-network fallback.</p>
+
+  <figure>
+    <div class="diagram-frame">
+      <svg class="diagram" viewBox="0 0 1080 940" role="img" aria-label="Proposed network. The Xfinity XB8 in bridge mode feeds the RT-BE88U main router. The BE88U runs the Guest Network Pro VLANs and sends a tagged 802.1Q trunk to the GS724Tv4 core switch. The GS308EPP connects directly to a BE88U LAN trunk and puts four cameras on VLAN 69. The S350 connects to GS724 port g1. The BE88U’s 2.5G LAN feeds the unmanaged MS305. The RT-AX88U Pro becomes a wired AiMesh node. The RT-AX88U becomes an access point for the main SSID only, and the RT-N66U is retired. Two Synology NAS stay on VLAN 1.">
+        <defs>
+          <marker id="p-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/>
+          </marker>
+          <marker id="p-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+          </marker>
+          <marker id="p-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--trusted)"/>
+          </marker>
+        </defs>
+
+        <rect class="b" x="40" y="24" width="280" height="80" rx="8"/>
+        <text x="60" y="50" class="title">Xfinity XB8</text>
+        <text x="60" y="70" class="row">bridge on · port 4</text>
+        <text x="60" y="88" class="row">2.1 Gbps · 2.5G</text>
+
+        <line class="l" x1="180" y1="104" x2="180" y2="136" marker-end="url(#p-ar)"/>
+        <text x="192" y="124" class="note">2.5G WAN · public IP</text>
+
+        <rect class="b b-accent" x="40" y="140" width="340" height="150" rx="8"/>
+        <text x="60" y="166" class="title">RT-BE88U — main router</text>
+        <text x="60" y="184" class="sub">192.168.22.0/24 · GNP + VLAN</text>
+        <text x="60" y="208" class="row">8 GNP networks — spec says 5</text>
+        <text x="60" y="226" class="row">10G + 3×2.5G + 4×1G LAN</text>
+        <text x="60" y="244" class="row">2.5G WAN from XB8</text>
+
+        <line class="l" x1="90" y1="290" x2="90" y2="320" marker-end="url(#p-ar)"/>
+        <text x="100" y="308" class="note">2.5G LAN</text>
+        <rect class="b" x="16" y="320" width="158" height="124" rx="8"/>
+        <text x="32" y="344" class="title">MS305 — 2.5G</text>
+        <text x="32" y="362" class="sub">unmanaged · VLAN 1</text>
+        <line class="rule" x1="32" y1="372" x2="158" y2="372"/>
+        <text x="32" y="394" class="row">1 → Tony laptop</text>
+        <text x="32" y="412" class="row">2 → BR3</text>
+        <text x="32" y="430" class="row">5 → router 2.5G</text>
+
+        <line class="l l-dash" x1="380" y1="210" x2="552" y2="210" marker-end="url(#p-ar)"/>
+        <text x="466" y="200" text-anchor="middle" class="note">SSID → VLAN</text>
+
+        <rect class="b" x="560" y="24" width="480" height="300" rx="8"/>
+        <text x="580" y="50" class="title">Guest Network Pro — 9 or 5</text>
+        <text x="580" y="68" class="sub">keep all 8 + cameras if allowed; otherwise this 5</text>
+        <line class="rule" x1="580" y1="80" x2="1020" y2="80"/>
+        <text x="580" y="98" class="note">NETWORK</text>
+        <text x="880" y="98" text-anchor="end" class="note">VLAN</text>
+        <text x="900" y="98" class="note">BAND</text>
+        <text x="1020" y="98" text-anchor="end" class="note">DEVICES</text>
+
+        <text x="580" y="122" class="row">IoT (absorbs 70, 72)</text>
+        <text x="880" y="122" text-anchor="end" class="row">69</text>
+        <text x="900" y="122" class="row">2.4+5</text>
+        <text x="1020" y="122" text-anchor="end" class="row">6</text>
+
+        <text x="580" y="147" class="row">Guest</text>
+        <text x="880" y="147" text-anchor="end" class="row">71</text>
+        <text x="900" y="147" class="row">2.4+5</text>
+        <text x="1020" y="147" text-anchor="end" class="row">1</text>
+
+        <text x="580" y="172" class="row">Wemo</text>
+        <text x="880" y="172" text-anchor="end" class="row">52</text>
+        <text x="900" y="172" class="row">2.4</text>
+        <text x="1020" y="172" text-anchor="end" class="row">12</text>
+
+        <text x="580" y="197" class="row">Cloud (Nest + Amazon)</text>
+        <text x="880" y="197" text-anchor="end" class="row">53</text>
+        <text x="900" y="197" class="row">2.4+5</text>
+        <text x="1020" y="197" text-anchor="end" class="row">13</text>
+
+        <text x="580" y="222" class="row">Cameras (on 69)</text>
+        <text x="880" y="222" text-anchor="end" class="row">69</text>
+        <text x="900" y="222" class="row">wired</text>
+        <text x="1020" y="222" text-anchor="end" class="row">4</text>
+
+        <text x="580" y="258" class="note">No ninth network: the cameras ride on 69.</text>
+        <text x="580" y="276" class="note">Consolidation (shown): 69←70/72, 71←74, 53←73.</text>
+        <text x="580" y="300" class="note">Cameras: VLAN 69, internet only.</text>
+
+        <polyline class="l-trunk" points="200,290 200,330 400,330 400,376" marker-end="url(#p-acc)"/>
+        <text x="214" y="322" class="note">LAG trunk · untagged 1 + tagged GNP</text>
+
+        <rect class="b b-core" x="240" y="380" width="480" height="200" rx="8"/>
+        <text x="260" y="406" class="title">GS724Tv4 — core switch</text>
+        <text x="260" y="424" class="sub">192.168.22.28 · 802.1Q + LAGs</text>
+        <line class="rule" x1="260" y1="434" x2="700" y2="434"/>
+        <text x="260" y="452" class="row">g23/24 → BE88U trunk</text>
+        <text x="260" y="472" class="row">g1 → S350 trunk</text>
+        <text x="260" y="492" class="row">g3 → Squeezebox (VLAN 1)</text>
+        <text x="260" y="512" class="row">g15–18 → NAS LAGs (VLAN 1)</text>
+        <text x="260" y="532" class="row">g19 → GS108 (TV)</text>
+        <text x="470" y="452" class="row">g20 spare</text>
+        <text x="470" y="472" class="row">trunk → AX88U Pro node</text>
+        <text x="470" y="492" class="row">g21 → RT-AX88U AP</text>
+        <text x="470" y="512" class="row">g22 → N66U (retire)</text>
+        <text x="260" y="562" class="note">Management stays untagged on VLAN 1 — don’t lock yourself out.</text>
+
+
+        <rect class="b" x="40" y="620" width="270" height="190" rx="8"/>
+        <text x="60" y="646" class="title">GS308EPP — PoE switch</text>
+        <text x="60" y="664" class="sub">.29 · uplink to BE88U LAN</text>
+        <line class="rule" x1="60" y1="674" x2="290" y2="674"/>
+        <text x="60" y="696" class="row c-c">1–4 → cameras · VLAN 69</text>
+        <text x="60" y="716" class="row">5 → SLZB-06 → VLAN 1</text>
+        <text x="60" y="736" class="row">8 → BE88U LAN trunk</text>
+        <text x="60" y="764" class="note">Cameras: VLAN 69, internet only.</text>
+
+        <line class="l-t" x1="410" y1="580" x2="410" y2="648" marker-end="url(#p-t)"/>
+        <line class="l-t" x1="600" y1="580" x2="600" y2="648" marker-end="url(#p-t)"/>
+
+        <rect class="b" x="330" y="650" width="160" height="100" rx="8"/>
+        <text x="346" y="674" class="title">Thagdal</text>
+        <text x="346" y="692" class="sub">.47 · Synology</text>
+        <text x="346" y="714" class="row">LAG · VLAN 1</text>
+
+        <rect class="b" x="520" y="650" width="160" height="100" rx="8"/>
+        <text x="536" y="674" class="title">Nontusvel</text>
+        <text x="536" y="692" class="sub">.48 · Synology</text>
+        <text x="536" y="714" class="row">LAG · VLAN 1</text>
+        <text x="536" y="732" class="row">HA · Zigbee · DNS</text>
+
+        <line class="l-trunk" x1="720" y1="410" x2="796" y2="410" marker-end="url(#p-acc)"/>
+        <text x="758" y="402" text-anchor="middle" class="note">tagged trunk</text>
+        <rect class="b" x="800" y="360" width="240" height="100" rx="8"/>
+        <text x="820" y="386" class="title">RT-AX88U Pro — node</text>
+        <text x="820" y="404" class="sub">AiMesh · wired backhaul</text>
+        <text x="820" y="426" class="row">Guest SSIDs sync, tagged</text>
+        <text x="820" y="444" class="row">node LAN ports untagged</text>
+
+        <line class="l l-dash" x1="720" y1="540" x2="796" y2="540" marker-end="url(#p-ar)"/>
+        <text x="758" y="532" text-anchor="middle" class="note">untagged</text>
+        <rect class="b" x="800" y="490" width="240" height="74" rx="8"/>
+        <text x="820" y="514" class="title">RT-AX88U — AP mode</text>
+        <text x="820" y="532" class="sub">main SSID only · 388</text>
+        <text x="820" y="550" class="note">no VLAN SSIDs (not GNP)</text>
+
+        <polyline class="l-trunk" points="700,580 760,580 760,660 796,660" marker-end="url(#p-acc)"/>
+        <text x="700" y="572" class="note">trunk · 1 + 52</text>
+        <rect class="b" x="800" y="600" width="240" height="150" rx="8"/>
+        <text x="820" y="626" class="title">S350 / GS308T — switch</text>
+        <text x="820" y="644" class="sub">.31 · 802.1Q</text>
+        <text x="820" y="672" class="row">g1–g4 → Hue, Wemo, IKEA, ST</text>
+        <text x="820" y="692" class="row">bridge ports: VLAN 1</text>
+        <text x="820" y="712" class="row">Wemo bridge → VLAN 52</text>
+        <text x="820" y="732" class="row">g8 → GS724 g1</text>
+
+        <text x="40" y="872" class="note warn">Retired: RT-N66U (EOL, no security updates)</text>
+        <text x="40" y="894" class="note">RT-AX88U: AP mode, main SSID only</text>
+
+        <text x="560" y="844" class="cap">LEGEND</text>
+        <rect x="560" y="862" width="12" height="12" rx="3" fill="var(--trusted)"/>
+        <text x="580" y="873" class="note">VLAN 1 trusted</text>
+        <rect x="690" y="862" width="12" height="12" rx="3" fill="var(--iot)"/>
+        <text x="710" y="873" class="note">VLAN 69 IoT</text>
+        <rect x="820" y="862" width="12" height="12" rx="3" fill="var(--cam)"/>
+        <text x="840" y="873" class="note">Cameras · VLAN 69</text>
+        <rect x="950" y="862" width="12" height="12" rx="3" fill="var(--guest)"/>
+        <text x="970" y="873" class="note">VLAN 71 guest</text>
+        <line class="l-trunk" x1="560" y1="900" x2="600" y2="900"/>
+        <text x="610" y="904" class="note">tagged 802.1Q trunk</text>
+        <line class="l l-dash" x1="740" y1="900" x2="780" y2="900"/>
+        <text x="790" y="904" class="note">untagged / unconfirmed</text>
+      </svg>
+    </div>
+    <figcaption>The trunk from the BE88U to the core carries VLAN 1 untagged and the guest and IoT VLANs tagged; the GS308EPP gets its own trunk from a BE88U LAN port. The AX88U Pro extends the Guest Network Pro SSIDs as a wired node. Wired camera traffic terminates on the GS308EPP; the NAS stays on VLAN 1 because the cameras do not record to it.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>The VLAN plan</h2>
+  <p class="section-lede">The aim is to keep every device on a reservation, keep the cameras on their internet-only VLAN 69, and decide whether the BE88U needs the existing networks consolidated. The trusted LAN does not move.</p>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>VLAN</th><th>Name</th><th>Subnet</th><th>Members</th><th>Policy</th><th>Isolation today</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="num"><span class="dot" style="background: var(--trusted)"></span>1</td>
+          <td>Trusted</td>
+          <td class="mono">192.168.22.0/24</td>
+          <td>Router, switch management, APs, NAS, PCs and phones, AppleTV and receivers, printer, Hue / Wemo / IKEA / SmartThings bridges, Squeezebox, Zigbee coordinator, and the Docker macvlans (HA, zigbee2mqtt, MQTT, Node-RED, Pi-hole)</td>
+          <td>Full access. Keep management untagged here so a VLAN mistake cannot lock you out.</td>
+          <td>Not applicable — this is the LAN.</td>
+        </tr>
+        <tr>
+          <td class="num"><span class="dot" style="background: var(--iot)"></span>69</td>
+          <td>IoT</td>
+          <td class="mono">192.168.69.0/24 · pool .2–.49</td>
+          <td>Generic IoT, plus the four wired Hikvision cameras at static .50–.53 (backporch, driveway, frontporch; the garage unit is dark)</td>
+          <td>Internet only (Access Intranet off). Merge 70 and 72 in only if consolidating. The cameras live here too: Hik-Connect works, and they cannot reach VLAN 1. Their addresses are static in the device because the router never renders reservations for this network.</td>
+          <td>Intranet off; clients on 69 can reach each other.</td>
+        </tr>
+        <tr>
+          <td class="num"><span class="dot" style="background: var(--guest)"></span>71</td>
+          <td>Guest</td>
+          <td class="mono">192.168.71.0/24 (74 folds in if consolidating)</td>
+          <td>Guest phones and laptops; 74 has 0 devices</td>
+          <td>Internet only. Unchanged unless consolidating.</td>
+          <td>Intranet off; clients isolated from each other.</td>
+        </tr>
+        <tr>
+          <td class="num"><span class="dot" style="background: var(--iot)"></span>52</td>
+          <td>Wemo</td>
+          <td class="mono">192.168.52.0/24</td>
+          <td>12 Wemo devices</td>
+          <td>Keep the same addresses via recreated reservations.</td>
+          <td>Intranet off; the 18 Wemo entries reach each other.</td>
+        </tr>
+        <tr>
+          <td class="num"><span class="dot" style="background: var(--iot)"></span>53</td>
+          <td>Nest</td>
+          <td class="mono">192.168.53.0/24</td>
+          <td>8 Nest devices</td>
+          <td>Keep the same addresses via recreated reservations. Merge with Amazon (73) into one cloud network only if consolidating.</td>
+          <td>Intranet off; the 9 Nest entries reach each other.</td>
+        </tr>
+        <tr>
+          <td class="num"><span class="dot" style="background: var(--iot)"></span>73</td>
+          <td>Amazon</td>
+          <td class="mono">192.168.73.0/24</td>
+          <td>5 Amazon devices</td>
+          <td>Keep the same addresses via recreated reservations. Merges into Nest (53) if consolidating.</td>
+          <td>Intranet off; open between clients. Its DHCP DNS points at the VLAN 1 Pi-hole, which the firewall drops — see below.</td>
+        </tr>
+        <tr>
+          <td class="num"><span class="dot" style="background: var(--cam)"></span>30</td>
+          <td>Cameras <em>(superseded)</em></td>
+          <td class="mono">never built</td>
+          <td>—</td>
+          <td>This row was the original camera-network design. It was abandoned on 3 December: the cameras went onto VLAN 69 instead, which already had a DHCP server, a WAN route, the intranet-off rule and tags on every LAN port. A wired-only profile never instantiates on this firmware — tried, accepted, committed, no bridge — so a new network would have meant a guest network with a wireless SSID no camera ever joins.</td>
+          <td>Not applicable.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout warn">
+    <p><strong>Reservations make this easier than it first looked.</strong> On the BE88U, create each Guest Network Pro network with “Use same subnet as main network” off, then enter the current LAN IP, mask, DHCP range and VLAN ID. Recreate the reservations with the same MACs. Merging 70 and 72 into 69 is now harmless: those clients simply take new reservations.</p>
+    <p>All eight networks are /24, read from the router on 3 December: 192.168.69.0/24 through 192.168.74.0/24, plus 192.168.52.0/24 and 192.168.53.0/24. If the BE88U’s subnet picker really is limited to /25–/28, none of them can be recreated exactly; with reservations, that means new reservations, not a visit to every device. Each network runs its own DHCP server with a one-day lease: the pool ends at .254, and starts at .2 on 69, 71, 72 and 74 and at .1 on 70, 73, 52 and 53. Only Amazon sets a manual DNS, 192.168.22.5 — the Pi-hole — so that has to be re-entered with its network. The cameras sit on 69 and needed no network of their own: they hold static addresses at .50–.53 in the device, and because they are wired, the move meant no device ever rejoined a Wi-Fi network.</p>
+    <p><strong>Both open questions are now answered from the router, 3 December.</strong> Every one of the eight guest networks is intranet-off, enforced by a single wildcard rule rather than eight separate switches — <code>-i br+ -o br+ -j DROP</code> in the <code>SDN_IA</code> chain — so no guest subnet reaches VLAN 1 or another guest subnet, and the setting to copy onto the BE88U is the same for all eight. Client isolation is narrower: only Guest 71 and Guest 74 set <code>ap_isolate</code>; IoT 69, 70, 72, Amazon 73, Wemo 52 and Nest 53 all allow two devices on the same network to talk to each other. That is what keeps the bridges reachable from a phone on the same subnet.</p>
+    <p><strong>The Amazon network’s DNS setting cannot work.</strong> VLAN 73 hands out 192.168.22.5 as its resolver, the Pi-hole on VLAN 1, but the same intranet-off rule drops every br73→br0 packet. No conversation from 192.168.73.x reached .5 in the connection table, and a sniff on br73 found no DNS traffic at all — the five Amazon devices are resolving by some other means. The main LAN is the mirror image: its own DNS option is 8.8.8.8 and 8.8.4.4, so the Pi-hole serves neither the trusted LAN nor the cloud network. Decide where the Pi-hole is meant to sit before recreating anything.</p>
+    <p><strong>Decision, 3 December: the cameras go on VLAN 69, not a new VLAN 30.</strong> Three things settled it. A wired-only SDN profile does not build on this firmware — the entry was accepted and committed and no bridge appeared, then reverted. Reservations do not render for network 1: <code>dhcpres1_rl</code> holds the four cameras, but the generated <code>dnsmasq-1.conf</code> never receives the <code>dhcp-host</code> lines, while networks 2, 5, 7 and 8 all render theirs. And VLAN 69 already brings DHCP, a WAN route, intranet-off and tags on every LAN port. So the addresses have to be held from the other end: VLAN 69's pool now ends at .49, and the four cameras take static addresses at .50–.53 in the device itself. That is the right split regardless — a camera is a fixed appliance, and four static addresses beat four reservations nobody can render. Both halves are done: the router side, and the GS308EPP ports with the cameras holding .69.50–.53.</p>
+    <p><strong>Carried out on the evening of 3 December.</strong> Backporch, driveway and frontporch now sit at 192.168.69.51, .52 and .53, gateway .69.1, each authenticating and reaching the internet while the isolation rule still drops every br69→br0 packet. The garage camera is the exception: the password recorded against it is wrong, so it still holds 192.168.22.50 on a VLAN where that address means nothing, and it stays offline until its password is recovered or the unit is reset. One thing worth writing down for the switch work — the GS308EPP's port labels are swapped against the physical ports. The camera labelled cam00-garage on port 1 is the backporch unit, and cam01-backporch on port 2 is the garage unit. Ports 3 and 4 match their labels.</p>
+    <p><strong>Corrected mapping, verified by serial number:</strong> port 1 is the backporch camera (serial on the housing), port 2 the frontporch, port 3 the driveway, and port 4 the garage unit. The switch's own labels are off by one against reality.</p>
+    <p><strong>Fixed on the switch the same evening.</strong> Ports were renamed to match what is actually plugged in: 1 cam-backporch, 2 cam-frontporch, 3 cam-driveway, 4 cam-garage, 5 SLMLIGHT SLZB-06, 8 uplink-router, with 6 and 7 left unnamed and spare. Port 8 had been labelled GS724Tv4 when its cable actually runs to the router — the same class of mislabel that made this evening's diagnosis so slow, so it now says what it is.</p>
+    <p><strong>The garage camera is the unfinished one.</strong> Its password cannot be recovered — three candidates fail and repeated factory resets (including the power-on button hold) clear its network configuration without deactivating it. It now runs IPv6 only, which is why it never appears in SADP: that protocol is IPv4 multicast. It answers on its IPv6 link-local address (web UI 200, ISAPI 401), so once a working password exists it can be configured entirely from there. Worth noting the reset removed its IPv4, so the unit is currently isolated by accident rather than by policy.</p>
+    <p><strong>One dependency to fix:</strong> Thagdal (192.168.22.47) ARPs continuously for 192.168.22.51, the backporch camera's old address. Whatever on the NAS points at that camera needs repointing to 192.168.69.51 — and since the isolation rule blocks VLAN 69 from VLAN 1, the NAS cannot reach it while both rules stand. That is the trade-off the plan leaves open: either surveillance reaches the cameras, or the cameras stay isolated.</p>
+    <p><strong>Resolved 3 December by removal.</strong> All camera entries were deleted from Surveillance Station on both servers, so nothing expects a camera on VLAN 1 any more and no firewall exception was needed — the isolation rule stays as written. Note for the future: Surveillance Station holds a device entry by address, so any camera that moves subnets has to be re-added rather than repointed, and a stale entry keeps ARPing its old address indefinitely.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Switch configuration</h2>
+  <p class="section-lede">One trunk from the core to the S350, a direct trunk from the router to the GS308EPP, the unmanaged MS305 untagged on VLAN 1, and untagged management throughout. The port map is complete; change one switch at a time.</p>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Switch</th><th>Port</th><th>Mode</th><th>VLANs</th><th>What it does</th></tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="5" style="background: var(--surface-2); font-weight: 600;">GS724Tv4 — core</td></tr>
+        <tr><td class="mono">GS724</td><td class="mono">g23/24 LAG</td><td>Trunk</td><td class="mono">U1 + T52, 53, 69, 71, 73, 74</td><td>Confirmed as the AX88U Pro’s two-port LAG. If the BE88U takes its place, these cables become the BE88U trunk. If the AX88U Pro stays here as the node, keep the LAG and give the BE88U another trunk port.</td></tr>
+        <tr><td class="mono">GS724</td><td class="mono">g21</td><td>Access</td><td class="mono">U1</td><td>RT-AX88U in AP mode, main SSID only. Confirmed.</td></tr>
+        <tr><td class="mono">GS724</td><td class="mono">g22</td><td>Access</td><td class="mono">U1</td><td>RT-N66U. Retire it and free the port.</td></tr>
+        <tr><td class="mono">GS724</td><td class="mono">g19</td><td>Access</td><td class="mono">U1</td><td>Netgear GS108 at the TV. Unmanaged, so every device behind it stays on VLAN 1; do not plan an isolated VLAN behind it.</td></tr>
+        <tr><td class="mono">GS724</td><td class="mono">g1</td><td>Trunk</td><td class="mono">U1 + T52</td><td>S350 / GS308T uplink. The S350 labels its g8 “RT-AX88U Pro” — that is the upstream router, not the immediate peer, which is this port.</td></tr>
+        <tr><td class="mono">GS724</td><td class="mono">g3</td><td>Access</td><td class="mono">U1</td><td>Squeezebox. It depends on local discovery; do not isolate it.</td></tr>
+        <tr><td class="mono">GS724</td><td class="mono">g15/16, g17/18</td><td>Access (LAG)</td><td class="mono">U1</td><td>Thagdal and Nontusvel. Cameras record to SD, so no camera-VLAN tag is needed here.</td></tr>
+        <tr><td class="mono">GS724</td><td class="mono">g4–g14, g20</td><td>Trunk</td><td class="mono">U1 + T all GNP</td><td>AX88U Pro node backhaul, if it is not cabled directly to a BE88U 2.5G port. g20 is empty per your table.</td></tr>
+        <tr><td colspan="5" style="background: var(--surface-2); font-weight: 600;">GS308EPP — cameras</td></tr>
+        <tr><td class="mono">GS308EPP</td><td class="mono">1–4</td><td>Access, PVID 69</td><td class="mono">69</td><td>cam-backporch, cam-frontporch, cam-driveway and cam-garage, in the order their ASUS labels had them. Static addresses at .69.50–.53 (the router cannot hold reservations on network 1); internet-only so Hik-Connect works.</td></tr>
+        <tr><td class="mono">GS308EPP</td><td class="mono">5</td><td>Access, PVID 1</td><td class="mono">1</td><td>SLZB-06. Home Assistant runs on the NAS, so keep the coordinator reachable.</td></tr>
+        <tr><td class="mono">GS308EPP</td><td class="mono">8</td><td>Trunk</td><td class="mono">U1 + T69</td><td>Trunk to a BE88U LAN port. The “GS724Tv4” label on this port names the network’s core, not the immediate peer, which is the router.</td></tr>
+        <tr><td colspan="5" style="background: var(--surface-2); font-weight: 600;">S350 — smart home</td></tr>
+        <tr><td class="mono">S350</td><td class="mono">g1, g2, g4</td><td>Access, PVID 1</td><td class="mono">1</td><td>SmartThings, Hue, IKEA. Their apps run on phones on VLAN 1; local discovery does not cross subnets.</td></tr>
+        <tr><td class="mono">S350</td><td class="mono">g3</td><td>Access, PVID 52</td><td class="mono">52</td><td>Wemo bridge, so it shares a subnet with the 12 Wemo devices.</td></tr>
+        <tr><td class="mono">S350</td><td class="mono">g8</td><td>Trunk</td><td class="mono">U1 + T52 (+ T69)</td><td>Uplink to GS724 g1. The “RT-AX88U Pro” label on this port is the upstream path.</td></tr>
+        <tr><td colspan="5" style="background: var(--surface-2); font-weight: 600;">MS305 — 2.5G (unmanaged)</td></tr>
+        <tr><td class="mono">MS305</td><td class="mono">1–5</td><td>Untagged</td><td class="mono">1</td><td>Port 1 Tony’s laptop, port 2 BR3, port 5 uplink to the BE88U 2.5G LAN. No VLAN capability; everything stays on VLAN 1.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <p><strong>Why so many things stay on VLAN 1.</strong> ASUS gives each guest network a blunt pair of switches: internet access on or off, intranet access on or off, plus client isolation. It has no per-device firewall rules, and stock ASUSWRT does not reflect mDNS between VLANs. A Hue bridge on an isolated VLAN cannot be found by the phone that controls it; the same is true of AirPlay, HomeKit and printers. Until you add a router that does reflect mDNS and write per-VLAN rules, keep the controllers with the devices they serve and use VLANs where the traffic genuinely does not need to cross — guest, cloud IoT, and cameras.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Migration order</h2>
+  <p class="section-lede">Do the capture and the camera VLAN first; swap routers second; move the smart-home bridges last, if at all. Each step is reversible until the router swap.</p>
+
+  <ol class="steps">
+    <li><b>Capture the current configuration.</b> For every Guest Network Pro network: name, VLAN ID, LAN IP and mask, DHCP range, reservations. Export the LAN DHCP list, the switch VLAN and LAG settings, and the XB8’s bridge setting. This is the rollback plan.</li>
+    <li><b>Confirm the cabling.</b> The APs are on g21/g22, the S350 on g1, the GS308EPP on router LAN3, and g19 is a GS108 at the TV. The port map is complete. The WAN is no longer double NAT — the XB8 was bridged on 3 December — so only the cable move to the new router remains.</li>
+    <li><b>Move the WAN to the new router.</b> The XB8 is already bridged — it feeds the AX88U Pro from port 4, its only 2.5G port, and the ASUS holds the public address (a public address at the time of writing). When the BE88U arrives, move that cable to its 2.5G WAN, set that port as WAN explicitly, and verify close to 2 Gbps wired. The BE88U should take the public address by DHCP; if it shows a 10.0.0.x address, bridging has regressed and the gateway needs re-checking. If DHCP does not come up, power-cycle the gateway first, then the router, and clone the old router’s MAC if Xfinity requires it.</li>
+    <li><b>Build the BE88U’s networks.</b> Main LAN 192.168.22.0/24. Recreate all eight GNP networks with the same VLAN IDs and subnets if the GUI allows; otherwise recreate five by merging 70/72 into 69, folding 74 into 71, and merging Amazon 73 into Nest 53. The cameras need no network of their own — they ride on 69. Recreate the DHCP reservations before moving any client.</li>
+    <li><b>Swap the router and the node.</b> Make the BE88U main. Factory-reset the AX88U Pro and add it as an AiMesh node with a wired backhaul; confirm the GNP SSIDs appear on it and the 70 clients reconnect. Keep the old router powered off but configured until this step is verified.</li>
+    <li><b>Configure the switches, one at a time.</b> GS724 first: create the tagged VLANs (30, 52, 53, 69, 71, 73, 74), set the trunk to the BE88U, then g1 as the S350 trunk. Then the S350, then the GS308EPP on its BE88U LAN trunk. The MS305 needs no configuration; it stays on VLAN 1. Leave management untagged on VLAN 1. Change one switch after hours; a trunk mistake on the core takes the house offline.</li>
+    <li><b>Carry the camera VLAN across.</b> This is already done on the current kit — GS308EPP ports 1–4 untagged in VLAN 69 with PVID 69, uplink carrying U1 + T69, cameras static at .69.50–.53. When the BE88U takes over, confirm that trunk still arrives and the four addresses are unchanged; nothing else needs touching. Test live view and recording before moving on.</li>
+    <li><b>Clean up.</b> Retire the N66U. Set the AX88U to AP mode for the main SSID only. Verify AirPlay/HomeKit, camera recording, wired throughput and roaming. Only then delete the old router’s configuration.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Where this landed</h2>
+  <p class="section-lede">The camera network went live on 3 December on the router you already own, using an existing guest network rather than a new one. Three of the four cameras moved. The fourth is stuck behind a password nobody has, and the switch's port labels turned out to be wrong the whole time.</p>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Port</th><th>Camera</th><th>Address</th><th>State</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">1</td><td>cam-backporch</td><td class="mono">192.168.69.51</td><td>Isolated, live in Hik-Connect</td></tr>
+        <tr><td class="num">2</td><td>cam-frontporch</td><td class="mono">192.168.69.53</td><td>Isolated, live in Hik-Connect</td></tr>
+        <tr><td class="num">3</td><td>cam-driveway</td><td class="mono">192.168.69.52</td><td>Isolated, live in Hik-Connect</td></tr>
+        <tr><td class="num">4</td><td>cam-garage</td><td class="mono">none — IPv6 only</td><td>Dark; password unrecoverable</td></tr>
+        <tr><td class="num">5</td><td>SLMLIGHT SLZB-06</td><td class="mono">192.168.22.40</td><td>Untouched, VLAN 1</td></tr>
+        <tr><td class="num">8</td><td>uplink to router</td><td class="mono">—</td><td>U1 + T69</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><strong>Why VLAN 69 and not a new one.</strong> A wired-only SDN profile was tried first and never built: the router accepted the entries, logged the restart, and created no bridge. Turning on <code>vlan_enable</code> made no difference. VLAN 69, an existing IoT guest network, already had everything the cameras needed — a DHCP server, a WAN route, the intranet-off rule, and its 802.1Q tags already presented on every LAN port. The price is that it carries one IoT device today; the alternative was a network the firmware would not create.</p>
+
+  <p><strong>The migration itself.</strong> Each camera's address was changed over ISAPI from the router — read the interface XML, swap the address and gateway, write it back, then reboot the camera, because without the reboot the change sits pending and the camera keeps its old address. The DHCP pool was trimmed to 192.168.69.2–.49 so that .50–.53 could be held statically at the device. Reservations were the original plan and are impossible here: the router stores the list for network 1 but never writes it into the generated DHCP config, which was proven with a throwaway MAC. Static on the device is the honest equivalent, and for a fixed appliance it is arguably the better one.</p>
+
+  <p><strong>The garage camera.</strong> Its recorded password is wrong and three candidates failed. Power-on factory resets clear its network configuration without deactivating it, and it now runs IPv6 only — which is precisely why it can never appear in SADP, an IPv4 multicast protocol. It is alive and answers on its IPv6 link-local address, so a working password would let it be configured in minutes. Until then it is dark: isolated by accident rather than by policy.</p>
+
+  <p><strong>The switch labels.</strong> Ports were renamed to match the cables: 1 cam-backporch, 2 cam-frontporch, 3 cam-driveway, 4 cam-garage, 5 SLZB-06, 8 renamed from GS724Tv4 to uplink-router because that cable runs to the router, not the core. Ports 6 and 7 stay spare. Every wrong turn of that evening traces back to trusting a label.</p>
+
+  <p><strong>The Surveillance Station dependency.</strong> Both Synology servers held camera entries by address, and Thagdal kept ARPing the backporch camera's old address once a second. Removing the cameras from both servers ended it — confirmed by capture, with no firewall exception needed. A useful thing to remember: Surveillance Station stores an address, not a device, so a camera that changes subnet has to be re-added rather than repointed.</p>
+
+  <p><strong>Home Assistant, and the container that had been lying about its config.</strong> After Nontusvel rebooted, HA came up in onboarding at <code>192.168.22.1</code> rather than <code>.10</code> — a clean instance. The cause was not the reboot: the container had no volume mounted at all, so it had been running an empty <code>/config</code> inside its own filesystem while a real one sat at <code>/volume1/docker/ha/data</code>, untouched since February. That container was replaced with one that mounts the real config, is pinned to <code>.10</code>, and carries <code>restart unless-stopped</code>. The instance moved from HA 2026.1.3 to <code>:latest</code> on the way, so the recorder's database was migrated forward; a pre-switch copy of everything is at <code>/volume1/docker/ha/data-backup-20261203</code>. The login password was then forgotten, so the three auth files in <code>.storage</code> were moved aside — entities, automations, history and integrations are unaffected, but long-lived tokens and companion-app logins have to be reissued. Two errors survive in the log for the owner to clear: SmartThings needs re-authenticating (cloud token expired during the months offline) and a Lovelace panel named <code>map</code> is registered twice.</p>
+
+  <p><strong>The XB8 was bridged the same evening.</strong> The router now holds the public address directly — WAN a public address, gateway the ISP gateway, obtained by DHCP — and the extra NAT layer is gone, which is the step the plan had been holding for the router swap. Two consequences worth keeping in mind: the ASUS is now the edge firewall, so anything that used to be forwarded on the XB8 exists nowhere until it is recreated here; and UPnP was still enabled, which behind the old double NAT was harmless and on a public address is not. It was turned off the same evening — no mappings were in use, so nothing lost — and the daemon was stopped rather than merely disabled, since setting the flag alone left miniupnpd running and still listening on 1900.</p>
+</section>
+
+<section>
+  <h2>Decisions and unknowns</h2>
+  <p class="section-lede">Hik-Connect settled the camera design, and the port map, WAN and all eight subnets are confirmed. What remains is the intranet and isolation flags, the BE88U’s network count, and one local-discovery choice.</p>
+
+  <div class="unknowns">
+    <div class="q"><b>Can eight /24 networks be recreated on the BE88U’s /25–/28 picker?</b><span>Answered from the router: every network is 192.168.&lt;VLAN&gt;.0/24, so the limit — if it is real — applies to all eight, not just some. Reservations make that a re-addressing exercise, not a device visit.</span></div>
+    <div class="q"><b>Do the eight networks allow intranet access, or isolate clients?</b><span>Answered from the router: all eight are intranet-off and none reaches VLAN 1, enforced by one wildcard drop rule rather than per-network flags. Client isolation exists only on Guest 71 and Guest 74; the other six let devices on the same network reach each other. So the Hue, Wemo, IKEA and Home Assistant paths that depend on local traffic are unaffected — they all sit on VLAN 1 anyway.</span></div>
+    <div class="q"><b>Will the BE88U accept the existing eight networks?</b><span>The camera network is out of this question now — the cameras ride on VLAN 69, so there is no ninth. That leaves eight: 69, 70, 71, 72, 73, 74, 52 and 53. If the BE88U caps at five, the merges stand — 70/72 into 69, 74 into 71, Amazon into Nest — and the cameras come along with 69. The router also keeps wired LAN→VLAN profiles in a separate list from the guest networks (two unused profiles, VLAN 501 and 502, are sitting there now), so a wired profile does not consume a guest slot if one is ever needed.</span></div>
+    <div class="q"><b>Do phones need local control of Hue, Wemo, IKEA and SmartThings?</b><span>If yes, those bridges stay with the phones on VLAN 1. If everything is cloud-controlled, they can move to the IoT VLAN.</span></div>
+  </div>
+</section>
+
+<section style="border-bottom: 0;">
+  <h2>Sources</h2>
+  <ul class="plain sources">
+    <li><a href="https://www.asus.com/support/faq/1049415/">ASUS FAQ 1049415 — What is VLAN and how to set it up on an ASUS router</a> (LAN→VLAN All/Access/Trunk modes, model list including RT-BE88U and RT-AX88U Pro)</li>
+    <li><a href="https://www.asus.com/support/faq/1050281/">ASUS FAQ 1050281 — Guest Network Pro across AiMesh and a managed switch</a> (tagged backhaul, untagged management)</li>
+    <li><a href="https://www.asus.com/support/faq/1057745/">ASUS FAQ 1057745 — Guest network in AP mode with a separate subnet</a> (802.1Q upstream, DHCP owned by the main router)</li>
+    <li><a href="https://www.asus.com/networking-iot-servers/wifi-routers/asus-gaming-routers/rt-be88u/">RT-BE88U product page</a> (ports, five Guest Network Pro SSIDs, Wi-Fi 7 BE7200, dual-band)</li>
+    <li><a href="https://www.snbforums.com/threads/be88u-replace-ax88u-with-vlan.96383/">SNBForums — BE88U replace AX88U with VLAN</a> (node limitations, mixed-firmware behaviour)</li>
+    <li><a href="https://www.snbforums.com/threads/asus-ax88u-pro-not-working-with-new-xfinity-xb8-that-i-put-in-bridge-mode.95848/">SNBForums — AX88U Pro with an XB8 in bridge mode</a> (port 4 only, DHCP boot-order workarounds)</li>
+  </ul>
+</section>
+
+</div>
+</body>
+</html>
